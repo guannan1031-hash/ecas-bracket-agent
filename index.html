@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECAS 安装支架 Agent · 子赛题 1 静态说明页</title>
+<style>
+:root{--ink:#1c222c;--muted:#5b6472;--line:#e3e7ee;--accent:#b8342a;--blue:#1e6f9f}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:0 24px 72px}
+header{border-top:6px solid var(--accent);padding:44px 0 8px}
+.kicker{color:var(--muted);font-size:14px}
+h1{font-size:40px;margin:10px 0 6px}
+h2{font-size:23px;margin:42px 0 10px}
+h3{font-size:17px;margin:24px 0 6px}
+.lead{font-size:19px;color:#2c3542}
+.banner{margin-top:18px;padding:14px 18px;border-left:4px solid var(--accent);background:#fdf6f5;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card .num{font-size:28px;font-weight:700}
+.card .lbl{color:var(--muted);font-size:14px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#f5f7fa;font-weight:600}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.ok{color:#15703f;font-weight:600}
+code{background:#f5f7fa;padding:1px 5px;border-radius:4px;font-size:14px}
+pre{background:#101620;color:#dee6f0;padding:16px 18px;border-radius:10px;overflow:auto;font-size:13px}
+pre .c{color:#8fa3ba}
+.note{color:var(--muted);font-size:14px}
+footer{margin-top:56px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:14px}
+a{color:var(--blue)}
+@media(max-width:760px){.grid{grid-template-columns:1fr}h1{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">2026 博世「工业 AI Agent 创新挑战赛」· 07 赛道 · 子赛题 1「自然语言生成 3D 数模」</div>
+  <h1>ECAS 安装支架 Agent</h1>
+  <p class="lead">一句中文需求 → 1~3 套可编辑 STEP + 冲压 DFM + 强度 / 频率 / 成本 + 车间 16 件套 + 一句话迭代。</p>
+  <div class="banner"><b>这是一张静态兜底页。</b>在线 Agent 地址：<code>https://gender-celtic-retiree.ngrok-free.dev</code>。
+  若该地址临时不可达（本机隧道掉线），本页仍给出方法、口径、实测数字与复现步骤，评委不必面对一片空白。</div>
+</header>
+
+<div class="grid">
+  <div class="card"><div class="num">52</div><div class="lbl">一次调用的交付文件（3 方案 × 16 + 4）</div></div>
+  <div class="card"><div class="num">15.9 s</div><div class="lbl">从发一句话到拿到 zip（实测墙钟）</div></div>
+  <div class="card"><div class="num">PASS</div><div class="lbl">官方 local_check.py 全项通过</div></div>
+</div>
+
+<h2>1. 输进去什么，出来什么</h2>
+<p>输入只有一段自然语言（可附 STEP 包络体或安装点坐标表）：一句自然语言 → 解析成参数 → CadQuery 建模 → DFM 10+1 项 → 强度 / 频率 / 成本 →
+可编辑 STEP + 重建脚本 → 车间 16 件套 → 一句话迭代。结构化参数写进 <code>spec.json</code>，可复核可复现；解析不了或超出设计空间时明确返回 400 或
+<code>out_of_scope</code>，不硬画。</p>
+
+<h2>2. 设计与工艺怎么讲得住</h2>
+<h3>2.1 DFM：每条检查都挂出处</h3>
+<p>10 项冲压 / 装配检查 + 第 11 项输入包络干涉，报告里每条都有「依据」列：T/CCMI 12—2021 §4.2.6 / §4.3.3、JB/T 4378.1—1999 §2.4、
+JB/ZQ 4261—2006 表2、GB/T 15055—2021 m 级、《冲压工》图 8.30。「翻边高度 ≥2.5t+R」这类没有强制标准背书的，直接标成<b>经验值</b>。</p>
+<h3>2.2 频率：公差传递出来的区间，不是拍一个数</h3>
+<p>按 f ∝ √(k/m)、k ∝ Ebt³/L³ 取六项一阶偏导做 RSS：板厚 ±0.12 mm、力臂 / 弯宽 ±0.5 mm、E ±5%、ρ ±2%、ECAS 件重（未给 → ±50%，给了 → ±15%）。
+L 形合到 <b>±12%</b>；帽形另有 ±15% 的模型形态项（立壁底部夹持、载荷偏心），合计 <b>±27%</b>，要进 ±17% 必须做一次自由态敲击试验。
+帽形的刚度模型也从「理想固支」改成「半刚接」（立壁转角弹簧），名义频率 852 → 436 Hz —— 数字变难看，但更接近真车。</p>
+<h3>2.3 自查：解析式与梁有限元互校</h3>
+<p>每次运行都用 12 单元 Euler-Bernoulli 梁（一致质量矩阵 + 广义特征值）复算一遍，差 0.1~0.2% 写进报告。它证明「公式与实现一致」，
+<b>不</b>代替 CAE，也不证明模型假设正确。</p>
+
+<h2>3. 同一条需求的三个答案</h2>
+<table>
+<tr><th>方案</th><th>结构</th><th>重量 kg</th><th>成本 元</th><th>静载安全系数</th><th>动载 K=3</th><th>一阶频率 Hz</th><th>区间半宽</th><th>DFM</th></tr>
+<tr><td>option_A 基准</td><td>L 形（1 折弯）</td><td class="n">0.205</td><td class="n">14.1</td><td class="n">28.04</td><td class="n">9.35</td><td class="n">56.1 / 49~63</td><td class="n">±12%</td><td class="ok">通过</td></tr>
+<tr><td>option_B 替代结构族</td><td>帽形 / U 形（4 折弯）</td><td class="n">0.285</td><td class="n">14.8</td><td class="n">254.56</td><td class="n">84.85</td><td class="n">201.9 / 148~256</td><td class="n">±27%</td><td class="ok">通过</td></tr>
+<tr><td>option_C 加宽加强</td><td>L 形加筋</td><td class="n">0.230</td><td class="n">14.3</td><td class="n">65.31</td><td class="n">21.77</td><td class="n">85.5 / 75~96</td><td class="n">±12%</td><td class="ok">通过</td></tr>
+</table>
+<p class="note">示例来自一次真实调用：「ECAS 阀体 3.2 kg，安装面 120×70，装在发动机舱内，装车方向向上，环境 -40~125℃」。
+成本为单件估算（材料 8 元/kg、利用率系数 1.25、工序 12 元），不含模具摊薄与管理物流，仅用于方案间比较。</p>
+
+<h2>4. 一个方案里有什么（16 个文件）</h2>
+<table>
+<tr><th style="width:230px">文件</th><th>用途</th></tr>
+<tr><td><code>bracket.step</code></td><td>可编辑实体（AP214），拿到就能改、能进装配</td></tr>
+<tr><td><code>bracket_model.py</code></td><td>参数化重建脚本：改 <code>params.json</code> 再跑一遍即重建</td></tr>
+<tr><td><code>params.json</code></td><td>该方案全部几何 / 载荷 / 环境参数</td></tr>
+<tr><td><code>check_report.md</code></td><td>10 项 DFM（每条带标准条款）+ 输入包络第 11 项 + 强度 / 频率 / 成本</td></tr>
+<tr><td><code>preview.png</code></td><td>等轴测 + 三视图预览</td></tr>
+<tr><td><code>flat_pattern.dxf</code></td><td>1:1 展开落料图（图层 OUTLINE / BEND / CUT）</td></tr>
+<tr><td><code>flat_pattern.png</code> / <code>flat_pattern_note.md</code></td><td>展开图预览 + 展开口径（K=0.33、BA 计算、三条使用限制）</td></tr>
+<tr><td><code>hole_table.csv</code> / <code>first_article_checklist.md</code></td><td>孔位表（展开 U/V + 三维坐标 + 公差 + 基准）与首件检验清单</td></tr>
+<tr><td><code>process_card.md</code></td><td>折弯工序卡：顺序与挡指尺寸、凸模与内腔、回弹补偿、重心</td></tr>
+<tr><td><code>pfmea.md</code> / <code>control_plan.md</code></td><td>6 条失效模式 S/O/D/RPN + 对策；11 行控制项 + PPAP 缺口</td></tr>
+<tr><td><code>datum_and_gauge.md</code> / <code>gauge_concept.png</code></td><td>A/B/C 基准、菱形销防过定位、检具精度 1/10；检具示意三面板</td></tr>
+<tr><td><code>process_route.md</code></td><td>六工序路线 + 节拍与瓶颈 + 与 PFMEA / 控制计划的对应</td></tr>
+</table>
+<p class="note">三个方案共 48 个，加 <code>summary.md</code>、<code>spec.json</code>、<code>state.json</code>、<code>model_runtime.py</code>，
+一次调用共 <b>52 个文件</b>（约 1.2 MB）。</p>
+
+<h2>5. 现场怎么验</h2>
+<pre><span class="c"># 1) Agent Card（公开，不需要 token）</span>
+curl https://gender-celtic-retiree.ngrok-free.dev/.well-known/agent-card.json
+
+<span class="c"># 2) 发一句需求，拿到 taskId（受理约 3 s）</span>
+curl -X POST https://gender-celtic-retiree.ngrok-free.dev/ \
+  -H "A2A-Version: 1.0" -H "Authorization: Bearer &lt;token&gt;" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":"1","method":"SendMessage","params":{"message":{"messageId":"m1","role":"ROLE_USER","parts":[{"kind":"text","text":"ECAS 阀体 3.2 kg，安装面 120×70"}]}}}'
+
+<span class="c"># 3) 轮询（本次 15.9 s 完成）；COMPLETED 后 artifacts[0].parts[0].url 就是 zip 直链</span>
+curl -X POST https://gender-celtic-retiree.ngrok-free.dev/ \
+  -H "A2A-Version: 1.0" -H "Authorization: Bearer &lt;token&gt;" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":"2","method":"GetTask","params":{"id":"&lt;taskId&gt;"}}'</pre>
+<p>官方自检：<code>agent/tools/local_check.py --agent https://gender-celtic-retiree.ngrok-free.dev --token &lt;token&gt; --no-materials</code>，
+本次结果 <b>PASS</b>（受理 1.3 s、完成 12 s、52 文件 / 1.2 MB，逐项核对齐全）。</p>
+
+<h2>6. 已知边界（我们自己先说）</h2>
+<ul>
+<li><b>频率与强度是解析估算</b>，不是 CAE，也没有台架对照；帽形 ±27% 要进 ±17% 需一次自由态敲击试验。报告里写明「不能当实测值用」。</li>
+<li><b>模板族只有 L 形与帽形</b>。Z 形 / Ω 形 / 型材 / 铸件 / 焊接 / 塑料 / 机加工走 <code>out_of_scope</code>：任务仍 COMPLETED，但只给判定与替代路线，不出图。</li>
+<li><b>展开图是「可下料」不是「已定型」</b>：K=0.33，首件落料后量总长，偏差 &gt;1 mm 必须反推 K 再修模；非 90° 折弯当前不重算 BA。</li>
+<li><b>迭代是规则匹配</b>（孔位右移 / 加筋 / 板宽 / 板厚），不是自由对话改图；不认识的指令返回 400 并列出可用说法。</li>
+<li><b>检具图是示意</b>，不是检具制造图：给定位关系、销径、通止口径，本体需检具厂按标准出图。</li>
+<li><b>运行依赖</b>：当前用本机容器 + 公网隧道（零成本方案），隧道掉了本页仍在，但在线调用会中断。</li>
+</ul>
+
+<h2>7. 更多</h2>
+<ul>
+<li><a href="https://gender-celtic-retiree.ngrok-free.dev/.well-known/agent-card.json">Agent Card（在线）</a>：能力声明、接口与鉴权</li>
+<li><a href="https://gender-celtic-retiree.ngrok-free.dev/healthz">健康探针</a>：看到 <code>{"ok":true}</code> 就说明隧道是通的</li>
+<li><b>作品说明书 v1.6</b>（30 KB，随报名材料提交）：指标口径、设计空间、误差与边界、可复现性；本页第 2、6 节是它的摘要</li>
+</ul>
+
+<footer>生成于 2026-12-19 · ECAS 安装支架 Agent · 本页纯文本，无外部依赖，离线也能看。</footer>
+</div>
+</body>
+</html>
