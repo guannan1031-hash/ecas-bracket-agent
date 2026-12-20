@@ -46,7 +46,7 @@ a{color:var(--blue)}
 </header>
 
 <div class="grid">
-  <div class="card"><div class="num">63</div><div class="lbl">一次调用的交付文件（3 方案 × 20 + 3）</div></div>
+  <div class="card"><div class="num">64</div><div class="lbl">一次调用的交付文件（3 方案 × 20 + 4）</div></div>
   <div class="card"><div class="num">9.4 s</div><div class="lbl">从发一句话到拿到 zip（实测墙钟）</div></div>
   <div class="card"><div class="num">PASS</div><div class="lbl">官方 local_check.py 全项通过</div></div>
 </div>
@@ -103,13 +103,13 @@ L 形合到 <b>±12%</b>；帽形另有 ±15% 的模型形态项（立壁底部�
 <tr><td><code>process_route.md</code></td><td>六工序路线 + 节拍与瓶颈 + 与 PFMEA / 控制计划的对应</td></tr>
 <tr><td><code>aas_submodel.json</code></td><td><b>AAS 子模型</b>（IEC 63278 / IDTA TechnicalData 语义），给 PLM / MES 挂载</td></tr>
 </table>
-<p class="note">三个方案共 60 个，加 <code>summary.md</code>、<code>spec.json</code>、<code>state.json</code>，一次调用共 <b>63 个文件</b>（约 1.4 MB）。</p>
+<p class="note">三个方案共 60 个，加 <code>summary.md</code>、<code>spec.json</code>、<code>state.json</code>、<code>model_runtime.py</code>，一次调用共 <b>64 个文件</b>（约 1.4 MB）。</p>
 
 <h2>5. 评委 5 分钟试用（三步）</h2>
 <div class="step"><b>第 1 步（10 秒，不需要 token）</b>：打开 Agent Card，确认能力声明与接口版本。
 <code>curl https://gender-celtic-retiree.ngrok-free.dev/.well-known/agent-card.json</code>　预期：<code>"name":"ECAS Bracket Agent"</code>、<code>protocolBinding: JSONRPC</code>、<code>securitySchemes: bearer</code>。</div>
-<div class="step"><b>第 2 步（约 10 秒）</b>：发一句中文需求，拿到 taskId。预期：<code>result.task.id</code> 存在，状态 <code>TASK_STATE_SUBMITTED</code>，墙钟 ~2 s。</div>
-<div class="step"><b>第 3 步（约 10 秒）</b>：用 taskId 轮询 <code>GetTask</code>。预期：<code>TASK_STATE_COMPLETED</code>，<code>artifacts[0].parts[0].url</code> 是一个 zip 直链，下载后 63 个文件、约 1.4 MB，三个方案的 <code>fold_check.md</code> 结论均为「通过」。</div>
+<div class="step"><b>第 2 步（约 10 秒）</b>：发一句中文需求，拿到 taskId。预期：<code>result.task.id</code> 存在，状态 <code>TASK_STATE_SUBMITTED</code>，墙钟 1~9 s（首次连接偏慢）。</div>
+<div class="step"><b>第 3 步（约 10 秒）</b>：用 taskId 轮询 <code>GetTask</code>。预期：<code>TASK_STATE_COMPLETED</code>，<code>artifacts[0].parts[0].url</code> 是一个 zip 直链，下载后 64 个文件、约 1.4 MB，三个方案的 <code>fold_check.md</code> 结论均为「通过」。</div>
 <p>想看得更省事：跑官方自检脚本，它会把上面三步和鉴权、错误码一起吃一遍。</p>
 <pre><span class="c"># 官方自检（含无 token 401、未知 taskId -32001 等负向用例）</span>
 python agent/tools/local_check.py --agent https://gender-celtic-retiree.ngrok-free.dev \
@@ -120,15 +120,21 @@ python agent/tools/local_check.py --agent https://gender-celtic-retiree.ngrok-fr
 curl -X POST https://gender-celtic-retiree.ngrok-free.dev/ \
   -H "A2A-Version: 1.0" -H "Authorization: Bearer &lt;token&gt;" \
   -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":"1","method":"SendMessage","params":{"message":{"messageId":"m1","role":"ROLE_USER","parts":[{"kind":"text","text":"ECAS 阀体 3.2 kg，安装面 120×70"}]}}}'
+  -d '{"jsonrpc":"2.0","id":"1","method":"SendMessage","params":{"message":{"messageId":"m1","contextId":"c1","role":"ROLE_USER","parts":[{"kind":"text","text":"ECAS 阀体 3.2 kg，安装面 120×70"}]}}}'
 
-<span class="c"># 轮询（本次 9.4 s 完成）</span>
+<span class="c"># 轮询（本次 8~10 s 完成）</span>
 curl -X POST https://gender-celtic-retiree.ngrok-free.dev/ \
   -H "A2A-Version: 1.0" -H "Authorization: Bearer &lt;token&gt;" \
   -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","id":"2","method":"GetTask","params":{"id":"&lt;taskId&gt;"}}'
 
-<span class="c"># 迭代一句：孔位右移 5 mm（返回新版本目录，旧版本保留）</span></pre>
+<span class="c"># 迭代一句：同一个 contextId 下再发「孔位右移 5 mm」，Agent 读上一轮 state.json 只改这一处</span>
+curl -X POST https://gender-celtic-retiree.ngrok-free.dev/ \
+  -H "A2A-Version: 1.0" -H "Authorization: Bearer &lt;token&gt;" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":"3","method":"SendMessage","params":{"message":{"messageId":"m2","contextId":"c1","role":"ROLE_USER","parts":[{"kind":"text","text":"孔位右移 5 mm"}]}}}'
+
+<span class="c"># 预期：安装孔 H1/H2 的 X 从 38.4/81.6 → 43.4/86.6，接口孔不动；上一版目录保留、可回退</span></pre>
 
 <h2>7. 与工业系统怎么接</h2>
 <p>交付物不是一个压缩包，而是<b>可被挂载的资产数据</b>：每个方案导出 <code>aas_submodel.json</code>，按 IDTA 的 TechnicalData 子模型语义组织
@@ -143,7 +149,7 @@ PLM、MES、数字孪生侧可以直接把这个 JSON 挂到资产上，不需�
 <li><b>频率与强度是解析估算</b>；帽形 ±27% 要进 ±17% 需一次自由态敲击试验。报告里写明「不能当实测值用」。</li>
 <li><b>模板族只有 L 形与帽形</b>。Z 形 / Ω 形 / 型材 / 铸件 / 焊接 / 塑料 / 机加工走 <code>out_of_scope</code>：任务仍 COMPLETED，但只给判定与替代路线，不出图。</li>
 <li><b>展开图是「可下料」不是「已定型」</b>：K=0.33，首件落料后量总长，偏差 &gt;1 mm 必须反推 K 再修模；非 90° 折弯当前不重算 BA。</li>
-<li><b>迭代是规则匹配</b>（孔位右移 / 加筋 / 板宽 / 板厚），不是自由对话改图；不认识的指令返回 400 并列出可用说法。</li>
+<li><b>迭代是规则匹配</b>（孔位右移 / 加筋 / 板宽 / 板厚），不是自由对话改图；不认识的指令返回 400 并列出可用说法。迭代需要<b>同一个 contextId</b>，Agent 靠上一轮的 state.json 做底稿；换 contextId 就是一次全新生成。</li>
 <li><b>检具图是示意</b>，不是检具制造图：给定位关系、销径、通止口径，本体需检具厂按标准出图。</li>
 <li><b>运行依赖</b>：当前用本机容器 + 公网隧道（零成本方案），隧道掉了本页仍在，但在线调用会中断。</li>
 </ul>
@@ -152,10 +158,11 @@ PLM、MES、数字孪生侧可以直接把这个 JSON 挂到资产上，不需�
 <ul>
 <li><a href="https://gender-celtic-retiree.ngrok-free.dev/.well-known/agent-card.json">Agent Card（在线）</a>：能力声明、接口与鉴权</li>
 <li><a href="https://gender-celtic-retiree.ngrok-free.dev/healthz">健康探针</a>：看到 <code>{"ok":true}</code> 就说明隧道是通的</li>
-<li><b>作品说明书 v1.8</b>（随报名材料提交）：指标口径、设计空间、虚拟折弯方法、误差与边界、可复现性</li>
+<li><b>作品说明书 v1.9</b>（随报名材料提交）：指标口径、设计空间、虚拟折弯方法、误差与边界、可复现性</li>
+<li><b>演示视频 v18</b>（2 分 09 秒）：画面数字来自本轮两次真机调用，含「虚拟折弯」一帧</li>
 </ul>
 
-<footer>更新于 2026-12-20 · ECAS 安装支架 Agent · 本页纯文本，无外部依赖，离线也能看。</footer>
+<footer>更新于 2026-12-20（v1.9）· ECAS 安装支架 Agent · 本页纯文本，无外部依赖，离线也能看。</footer>
 </div>
 </body>
 </html>
