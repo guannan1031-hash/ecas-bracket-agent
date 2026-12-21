@@ -46,7 +46,7 @@ a{color:var(--blue)}
 </header>
 
 <div class="grid">
-  <div class="card"><div class="num">64</div><div class="lbl">一次调用的交付文件（3 方案 × 20 + 4）</div></div>
+  <div class="card"><div class="num">64</div><div class="lbl">一次调用的交付件（3 方案 × 20 + 4，另附 audit.json）</div></div>
   <div class="card"><div class="num">9.4 s</div><div class="lbl">从发一句话到拿到 zip（实测墙钟）</div></div>
   <div class="card"><div class="num">PASS</div><div class="lbl">官方 local_check.py 全项通过</div></div>
 </div>
@@ -71,7 +71,7 @@ L 形合到 <b>±12%</b>；帽形另有 ±15% 的模型形态项（立壁底部�
 和 STEP 里的孔位逐一对账，再用实体分类器验证「孔心是空的、孔边 3 mm 是实的」——三方（DXF ↔ 孔位表 ↔ STEP）必须一致，阈值 0.05 mm。</p>
 <p><b>它真的抓到过东西。</b>第一次跑这项检查，基准方案的底板两个 Ø21 基准孔在展开图上偏了 <b>6.00 mm</b>（旧代码把「到折弯线的距离」当成了「到自由边的距离」，整体镜像）。
 实物落料的话就是一件废品，而且是基准孔——下游检具、首件清单全部跟着错。现在这个错已修正，并留了一条反证用例：把孔位改回旧值，检查立刻报 6.00 mm 不通过。</p>
-<p>同时输出 <code>k_sensitivity.md</code>：K 从 0.26 扫到 0.40，每一格给出展开总长与「最小孔到折弯线净距」。车间量出首件总长，直接查表就知道自家材料的 K 大概是多少、余量还剩多少。</p>
+<p>同时输出 <code>k_sensitivity.md</code>：K 从 0.26 扫到 0.40，每一格给出展开总长与「最小孔到折弯线净距」。车间量出首件总长，直接查表就知道自家材料的 K 大概是多少、余量还剩多少；要长期用，就把实测值写进 <code>calibration.json</code>（或设 <code>ECAS_K_FACTOR</code>），一条命令反推、全流程生效，产物里会标出 K 的来源。</p>
 <p class="note">它不是实物试折，查不出回弹、材料批次、装配应力。这一点写进了每份报告，不藏。</p>
 
 <h2>3. 同一条需求的三个答案</h2>
@@ -93,7 +93,7 @@ L 形合到 <b>±12%</b>；帽形另有 ±15% 的模型形态项（立壁底部�
 <tr><td><code>check_report.md</code></td><td>10 项 DFM + 输入包络 + B-rep 几何有效性（自由边 0 条）+ 强度 / 频率 / 成本</td></tr>
 <tr><td><code>preview.png</code></td><td>等轴测 + 三视图预览</td></tr>
 <tr><td><code>flat_pattern.dxf</code></td><td>1:1 展开落料图（OUTLINE / BEND / CUT 三层，折弯区画两条切线）</td></tr>
-<tr><td><code>flat_pattern.png</code> / <code>flat_pattern_note.md</code></td><td>展开图预览 + 展开口径（K=0.33、BA 计算、三条使用限制）</td></tr>
+<tr><td><code>flat_pattern.png</code> / <code>flat_pattern_note.md</code></td><td>展开图预览 + 展开口径（K 取多少、来源是什么、BA 计算、三条使用限制）</td></tr>
 <tr><td><code>hole_table.csv</code> / <code>first_article_checklist.md</code></td><td>孔位表（展开 U/V + 三维坐标 + 公差 + 基准）与首件检验清单</td></tr>
 <tr><td><code>fold_check.md</code> / <code>fold_check.png</code></td><td><b>虚拟折弯自检</b>：逐孔折回偏差、孔心 / 孔边实体判定</td></tr>
 <tr><td><code>k_sensitivity.md</code></td><td>K=0.26~0.40 敏感度表：展开长偏差与孔到折弯线余量</td></tr>
@@ -103,13 +103,13 @@ L 形合到 <b>±12%</b>；帽形另有 ±15% 的模型形态项（立壁底部�
 <tr><td><code>process_route.md</code></td><td>六工序路线 + 节拍与瓶颈 + 与 PFMEA / 控制计划的对应</td></tr>
 <tr><td><code>aas_submodel.json</code></td><td><b>AAS 子模型</b>（IEC 63278 / IDTA TechnicalData 语义），给 PLM / MES 挂载</td></tr>
 </table>
-<p class="note">三个方案共 60 个，加 <code>summary.md</code>、<code>spec.json</code>、<code>state.json</code>、<code>model_runtime.py</code>，一次调用共 <b>64 个文件</b>（约 1.4 MB）。</p>
+<p class="note">三个方案共 60 个，加 <code>summary.md</code>、<code>spec.json</code>、<code>state.json</code>，一次调用共 <b>64 件交付物 + audit.json</b>（约 1.4 MB）。<code>audit.json</code> 记本次的版本、输入摘要 SHA256、K 及其来源、产物件数与耗时，随包交付，评委不必访问我们的服务器就能核对。</p>
 
 <h2>5. 评委 5 分钟试用（三步）</h2>
 <div class="step"><b>第 1 步（10 秒，不需要 token）</b>：打开 Agent Card，确认能力声明与接口版本。
 <code>curl https://gender-celtic-retiree.ngrok-free.dev/.well-known/agent-card.json</code>　预期：<code>"name":"ECAS Bracket Agent"</code>、<code>protocolBinding: JSONRPC</code>、<code>securitySchemes: bearer</code>。</div>
-<div class="step"><b>第 2 步（约 10 秒）</b>：发一句中文需求，拿到 taskId。预期：<code>result.task.id</code> 存在，状态 <code>TASK_STATE_SUBMITTED</code>，墙钟 1~9 s（首次连接偏慢）。</div>
-<div class="step"><b>第 3 步（约 10 秒）</b>：用 taskId 轮询 <code>GetTask</code>。预期：<code>TASK_STATE_COMPLETED</code>，<code>artifacts[0].parts[0].url</code> 是一个 zip 直链，下载后 64 个文件、约 1.4 MB，三个方案的 <code>fold_check.md</code> 结论均为「通过」。</div>
+<div class="step"><b>第 2 步（约 10 秒）</b>：发一句中文需求，拿到 taskId。预期：<code>result.task.id</code> 存在，状态 <code>TASK_STATE_SUBMITTED</code>，墙钟 ~2 s。</div>
+<div class="step"><b>第 3 步（约 10 秒）</b>：用 taskId 轮询 <code>GetTask</code>。预期：<code>TASK_STATE_COMPLETED</code>，<code>artifacts[0].parts[0].url</code> 是一个 zip 直链，下载后 64 件交付物 + audit.json、约 1.4 MB，三个方案的 <code>fold_check.md</code> 结论均为「通过」。</div>
 <p>想看得更省事：跑官方自检脚本，它会把上面三步和鉴权、错误码一起吃一遍。</p>
 <pre><span class="c"># 官方自检（含无 token 401、未知 taskId -32001 等负向用例）</span>
 python agent/tools/local_check.py --agent https://gender-celtic-retiree.ngrok-free.dev \
@@ -120,9 +120,9 @@ python agent/tools/local_check.py --agent https://gender-celtic-retiree.ngrok-fr
 curl -X POST https://gender-celtic-retiree.ngrok-free.dev/ \
   -H "A2A-Version: 1.0" -H "Authorization: Bearer &lt;token&gt;" \
   -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":"1","method":"SendMessage","params":{"message":{"messageId":"m1","contextId":"c1","role":"ROLE_USER","parts":[{"kind":"text","text":"ECAS 阀体 3.2 kg，安装面 120×70"}]}}}'
+  -d '{"jsonrpc":"2.0","id":"1","method":"SendMessage","params":{"message":{"messageId":"m1","role":"ROLE_USER","parts":[{"kind":"text","text":"ECAS 阀体 3.2 kg，安装面 120×70"}]}}}'
 
-<span class="c"># 轮询（本次 8~10 s 完成）</span>
+<span class="c"># 轮询（本次 9.4 s 完成）</span>
 curl -X POST https://gender-celtic-retiree.ngrok-free.dev/ \
   -H "A2A-Version: 1.0" -H "Authorization: Bearer &lt;token&gt;" \
   -H "Content-Type: application/json" \
@@ -132,9 +132,9 @@ curl -X POST https://gender-celtic-retiree.ngrok-free.dev/ \
 curl -X POST https://gender-celtic-retiree.ngrok-free.dev/ \
   -H "A2A-Version: 1.0" -H "Authorization: Bearer &lt;token&gt;" \
   -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":"3","method":"SendMessage","params":{"message":{"messageId":"m2","contextId":"c1","role":"ROLE_USER","parts":[{"kind":"text","text":"孔位右移 5 mm"}]}}}'
+  -d '{"jsonrpc":"2.0","id":"3","method":"SendMessage","params":{"message":{"messageId":"m2","contextId":"&lt;与上一条相同&gt;","role":"ROLE_USER","parts":[{"kind":"text","text":"孔位右移 5 mm"}]}}}'
 
-<span class="c"># 预期：安装孔 H1/H2 的 X 从 38.4/81.6 → 43.4/86.6，接口孔不动；上一版目录保留、可回退</span></pre>
+<span class="c"># 预期：安装孔 H1/H2 的 X 从 38.4/81.6 → 43.4/86.6，接口孔不动；旧版本目录保留</span></pre>
 
 <h2>7. 与工业系统怎么接</h2>
 <p>交付物不是一个压缩包，而是<b>可被挂载的资产数据</b>：每个方案导出 <code>aas_submodel.json</code>，按 IDTA 的 TechnicalData 子模型语义组织
@@ -148,7 +148,7 @@ PLM、MES、数字孪生侧可以直接把这个 JSON 挂到资产上，不需�
 <li><b>没有实物首件。</b>三套方案都没落过料、没折过弯、没装过车；强度与频率是解析估算，不是 CAE。虚拟折弯只证明「图、表、模型三者一致」，不证明「折出来一定合」。</li>
 <li><b>频率与强度是解析估算</b>；帽形 ±27% 要进 ±17% 需一次自由态敲击试验。报告里写明「不能当实测值用」。</li>
 <li><b>模板族只有 L 形与帽形</b>。Z 形 / Ω 形 / 型材 / 铸件 / 焊接 / 塑料 / 机加工走 <code>out_of_scope</code>：任务仍 COMPLETED，但只给判定与替代路线，不出图。</li>
-<li><b>展开图是「可下料」不是「已定型」</b>：K=0.33，首件落料后量总长，偏差 &gt;1 mm 必须反推 K 再修模；非 90° 折弯当前不重算 BA。</li>
+<li><b>展开图是「可下料」不是「已定型」</b>：K 默认 0.33（可标定），首件落料后量总长，偏差 &gt;1 mm 必须反推 K 再修模；非 90° 折弯当前不重算 BA。</li>
 <li><b>迭代是规则匹配</b>（孔位右移 / 加筋 / 板宽 / 板厚），不是自由对话改图；不认识的指令返回 400 并列出可用说法。迭代需要<b>同一个 contextId</b>，Agent 靠上一轮的 state.json 做底稿；换 contextId 就是一次全新生成。</li>
 <li><b>检具图是示意</b>，不是检具制造图：给定位关系、销径、通止口径，本体需检具厂按标准出图。</li>
 <li><b>运行依赖</b>：当前用本机容器 + 公网隧道（零成本方案），隧道掉了本页仍在，但在线调用会中断。</li>
@@ -158,11 +158,10 @@ PLM、MES、数字孪生侧可以直接把这个 JSON 挂到资产上，不需�
 <ul>
 <li><a href="https://gender-celtic-retiree.ngrok-free.dev/.well-known/agent-card.json">Agent Card（在线）</a>：能力声明、接口与鉴权</li>
 <li><a href="https://gender-celtic-retiree.ngrok-free.dev/healthz">健康探针</a>：看到 <code>{"ok":true}</code> 就说明隧道是通的</li>
-<li><b>作品说明书 v1.9</b>（随报名材料提交）：指标口径、设计空间、虚拟折弯方法、误差与边界、可复现性</li>
-<li><b>演示视频 v18</b>（2 分 09 秒）：画面数字来自本轮两次真机调用，含「虚拟折弯」一帧</li>
+<li><b>作品说明书 v1.9</b>（随报名材料提交，含 v1.10 补记 §5.7）：指标口径、设计空间、虚拟折弯方法、K 标定与审计、误差与边界、可复现性</li>
 </ul>
 
-<footer>更新于 2026-12-20（v1.9）· ECAS 安装支架 Agent · 本页纯文本，无外部依赖，离线也能看。</footer>
+<footer>更新于 2026-12-21（v1.10）· ECAS 安装支架 Agent · 本页纯文本，无外部依赖，离线也能看。</footer>
 </div>
 </body>
 </html>
