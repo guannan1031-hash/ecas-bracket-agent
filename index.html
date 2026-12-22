@@ -76,13 +76,32 @@ L 形合到 <b>±12%</b>；帽形另有 ±15% 的模型形态项（立壁底部�
 
 <h2>3. 同一条需求的三个答案</h2>
 <table>
-<tr><th>方案</th><th>结构</th><th>重量 kg</th><th>成本 元</th><th>静载安全系数</th><th>动载 K=3</th><th>一阶频率 Hz</th><th>区间半宽</th><th>DFM</th></tr>
-<tr><td>option_A 基准</td><td>L 形（1 折弯）</td><td class="n">0.205</td><td class="n">14.1</td><td class="n">28.04</td><td class="n">9.35</td><td class="n">56.1 / 49~63</td><td class="n">±12%</td><td class="ok">通过</td></tr>
-<tr><td>option_B 替代结构族</td><td>帽形 / U 形（4 折弯）</td><td class="n">0.285</td><td class="n">14.8</td><td class="n">254.56</td><td class="n">84.85</td><td class="n">201.9 / 148~256</td><td class="n">±27%</td><td class="ok">通过</td></tr>
-<tr><td>option_C 加宽加强</td><td>L 形加筋</td><td class="n">0.230</td><td class="n">14.3</td><td class="n">65.31</td><td class="n">21.77</td><td class="n">85.5 / 75~96</td><td class="n">±12%</td><td class="ok">通过</td></tr>
+<tr><th>方案</th><th>结构</th><th>重量 kg</th><th>外协价 元</th><th>自制大批 元</th><th>静载安全系数</th><th>动载 K=3</th><th>一阶频率 Hz</th><th>区间半宽</th><th>DFM</th></tr>
+<tr><td>option_A 基准</td><td>L 形（1 折弯）</td><td class="n">0.205</td><td class="n">14.1</td><td class="n">6.98</td><td class="n">28.04</td><td class="n">9.35</td><td class="n">56.1 / 49~63</td><td class="n">±12%</td><td class="ok">通过</td></tr>
+<tr><td>option_B 替代结构族</td><td>帽形 / U 形（4 折弯）</td><td class="n">0.285</td><td class="n">14.8</td><td class="n">7.87</td><td class="n">254.56</td><td class="n">84.85</td><td class="n">201.9 / 148~256</td><td class="n">±27%</td><td class="ok">通过</td></tr>
+<tr><td>option_C 加宽加强</td><td>L 形加筋</td><td class="n">0.230</td><td class="n">14.3</td><td class="n">6.46</td><td class="n">65.31</td><td class="n">21.77</td><td class="n">85.5 / 75~96</td><td class="n">±12%</td><td class="ok">通过</td></tr>
 </table>
 <p class="note">示例来自一次真实调用：「ECAS 阀体 3.2 kg，安装面 120×70，装在发动机舱内，装车方向向上，环境 -40~125℃」。
-成本为单件估算（材料 8 元/kg、利用率系数 1.25、工序 12 元），不含模具摊薄与管理物流，仅用于方案间比较。</p>
+两列成本是两个口径：<b>外协价</b> = 拿这张图去钣金厂做一件的报价量级（材料 8 元/kg × 1.25 + 工序 12 元，含对方管理费与利润）；
+<b>自制大批</b> = 自己厂里按定额算、按 2 万件摊薄（见 3.1）。两者差额就是外协的管理费与利润。</p>
+
+<h3>3.1 成本：六项定额 × 三阶段，不是一个数</h3>
+<p>只给「14 元」工艺员会立刻问：含不含工装？模具摊到几件？试制算多少？这三个问题决定这个件该自己做还是外协。所以成本被拆成六项、按三个产量摊开，每项都能对着工时与设备台账复算：</p>
+<table>
+<tr><th>成本项（option_A）</th><th>试制 50 件</th><th>小批 2,000 件</th><th>大批 20,000 件</th></tr>
+<tr><td>材料（8 元/kg × 1.25）</td><td class="n">2.05</td><td class="n">2.05</td><td class="n">2.05</td></tr>
+<tr><td>人工（5.5 min × 35 元/h）</td><td class="n">3.21</td><td class="n">3.21</td><td class="n">3.21</td></tr>
+<tr><td>设备折旧（机时费率）</td><td class="n">1.09</td><td class="n">1.09</td><td class="n">1.09</td></tr>
+<tr><td>工装摊销（上模+检具+首件调试 5,000 元）</td><td class="n">100.00</td><td class="n">2.50</td><td class="n">0.25</td></tr>
+<tr><td>能源（0.85 元/kWh + 空压照明）</td><td class="n">0.38</td><td class="n">0.38</td><td class="n">0.38</td></tr>
+<tr><td>模具摊销</td><td class="n">0</td><td class="n">0</td><td class="n">0</td></tr>
+<tr><th>合计 元/件</th><th class="n">106.73</th><th class="n">9.23</th><th class="n">6.98</th></tr>
+</table>
+<p>这张表直接回答三件事：<b>①钱花在哪</b>——试制阶段 94% 是一次性工装，大批阶段 47% 材料、46% 人工；<b>②多少件以后自制划算</b>——
+一次性 5,000 元 ÷（外协 14.1 − 直接 6.7）≈ <b>680 件/年</b>，低于这个量外协更省；<b>③模具为什么是 0</b>——激光下料 + 折弯机成形不需要专用模具，
+同类冲压件三套模三十万元起、必须靠年产量摊销，所以小批量根本不该开模。</p>
+<p class="note">费率、工时、设备原值都是示例值（35 元/h、0.85 元/kWh、激光切割机 60 万元），车间用自己的定额替换即可，算法不变；
+不含厂房租金、管理费、物流、税与利润。它不是报价单，是决策表。</p>
 
 <h2>4. 一个方案里有什么（20 个文件）</h2>
 <table>
@@ -152,16 +171,17 @@ PLM、MES、数字孪生侧可以直接把这个 JSON 挂到资产上，不需�
 <li><b>迭代是规则匹配</b>（孔位右移 / 加筋 / 板宽 / 板厚），不是自由对话改图；不认识的指令返回 400 并列出可用说法。迭代需要<b>同一个 contextId</b>，Agent 靠上一轮的 state.json 做底稿；换 contextId 就是一次全新生成。</li>
 <li><b>检具图是示意</b>，不是检具制造图：给定位关系、销径、通止口径，本体需检具厂按标准出图。</li>
 <li><b>运行依赖</b>：当前用本机容器 + 公网隧道（零成本方案），隧道掉了本页仍在，但在线调用会中断。</li>
+<li><b>成本费率是示例值</b>：35 元/h、0.85 元/kWh、设备原值按常见台账给；车间用自己的定额替换，算法不变。</li>
 </ul>
 
 <h2>9. 更多</h2>
 <ul>
 <li><a href="https://gender-celtic-retiree.ngrok-free.dev/.well-known/agent-card.json">Agent Card（在线）</a>：能力声明、接口与鉴权</li>
 <li><a href="https://gender-celtic-retiree.ngrok-free.dev/healthz">健康探针</a>：看到 <code>{"ok":true}</code> 就说明隧道是通的</li>
-<li><b>作品说明书 v1.9</b>（随报名材料提交，含 v1.10 补记 §5.7）：指标口径、设计空间、虚拟折弯方法、K 标定与审计、误差与边界、可复现性</li>
+<li><b>作品说明书 v1.11</b>（随报名材料提交）：指标口径、设计空间、虚拟折弯方法、K 标定、成本定额、误差与边界、可复现性</li>
 </ul>
 
-<footer>更新于 2026-12-21（v1.10）· ECAS 安装支架 Agent · 本页纯文本，无外部依赖，离线也能看。</footer>
+<footer>更新于 2026-12-22（v1.11：新增成本六项定额 × 三阶段）· ECAS 安装支架 Agent · 本页纯文本，无外部依赖，离线也能看。</footer>
 </div>
 </body>
 </html>
